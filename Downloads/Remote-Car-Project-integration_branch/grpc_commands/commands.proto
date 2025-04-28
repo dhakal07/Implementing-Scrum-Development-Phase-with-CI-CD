@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+
+service CommandsService {
+    rpc Heartbeat (Void) returns (Void);
+
+    rpc GetCameraProtocols (Void) returns (SupportedStreamsReply);
+    rpc StartCamera (CamStreamStartRequest) returns (CamStreamStartReply);
+    rpc StopCamera (CamStreamStopRequest) returns (Void);
+
+    rpc ResetUdp(Void) returns (Void);
+
+    rpc GetProcessorStatus (Void) returns (ProcessorData);
+    rpc GetBatteryStatus (Void) returns (BatteryData);
+    rpc GetGeneralInformation (Void) returns (GeneralInformationData);
+}
+
+enum StreamProtocol {
+    STREAM_PROTOCOL_UNKNOWN = 0;
+    STREAM_PROTOCOL_WEB_RTC = 1;
+    STREAM_PROTOCOL_WEB_XR = 2;
+    STREAM_PROTOCOL_MJPEG_UDP = 3;
+    STREAM_PROTOCOL_OPEN_BROWSER = 4;
+}
+
+message Void {}
+
+message SupportedStreamsReply {
+    repeated StreamProtocol protocols = 1;
+}
+
+message CamStreamStartRequest {
+    StreamProtocol protocol = 1;    // Car must support WebRTC, can be extended
+    int32 camera_index = 2;          // Index of the requested camera, usually left at 0
+    bytes payload = 3;              // Payload needed for the selected StreamProtocol
+}
+
+message CamStreamStopRequest {
+    int32 port = 1;                 // Port used for the stream
+}
+
+message CamStreamStartReply {
+    int32 port = 1;                 // Port used for the stream
+    bytes payload = 2;              // Payload provided by the selected StreamProtocol
+}
+
+message ProcessorData {
+    int32 utilization = 1;  // From 0% to 100%
+    int32 temp = 2;         // In celsius
+}
+
+message BatteryData {
+    bool has_battery = 1;   // Is a battery present
+    int32 charge = 2;       // From 0% to 100%
+}
+
+message GeneralInformationData {
+    google.protobuf.Struct json = 1;  // This is used for custom group individual information
+    string group_name = 2;            // eg. "group1", "group2", ...
+    string car_model = 3;             // eg. "GoPiGo", "Jetson Nano", ...
+    repeated string cameras = 4;      // List of strings descibing the supported cameras (eg. "PiCam 2048x1024")
+}

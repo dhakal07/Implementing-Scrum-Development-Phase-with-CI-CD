@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+
+// Service definition for WebRTC signaling
+service WebRTCSignaling {
+  // Publish an offer for WebRTC connection
+  rpc PublishOffer(Offer) returns (OfferResponse) {}
+
+  // Publish an answer to an offer
+  rpc PublishAnswer(Answer) returns (AnswerResponse) {}
+
+  // Get all unused offers (offers without answers)
+  rpc GetUnusedOffers(GetUnusedOffersRequest) returns (OffersList) {}
+
+  // Get all unused answers for a specific offer ID
+  rpc GetAnswersForOffer(GetAnswersRequest) returns (AnswersList) {}
+
+  // Mark an offer as used (when a connection is established)
+  rpc MarkOfferUsed(MarkOfferUsedRequest) returns (MarkOfferUsedResponse) {}
+}
+
+// WebRTC offer message
+message Offer {
+  // SDP content of the offer
+  string sdp = 1;
+
+  // Optional metadata about the offer
+  string metadata = 2;
+}
+
+// Response after publishing an offer
+message OfferResponse {
+  // Unique ID assigned to the offer
+  string offer_id = 1;
+  bool success = 2;
+}
+
+// WebRTC answer message
+message Answer {
+  // ID of the offer this answer is responding to
+  string offer_id = 1;
+
+  // SDP content of the answer
+  string sdp = 2;
+}
+
+// Response after publishing an answer
+message AnswerResponse {
+  // Unique ID assigned to the answer
+  string answer_id = 1;
+  bool success = 2;
+}
+
+// Request to get unused offers
+message GetUnusedOffersRequest {
+  // Empty for simplicity
+}
+
+// List of offers
+message OffersList {
+  message OfferWithId {
+    string offer_id = 1;
+    string sdp = 2;
+    string metadata = 3;
+    int64 timestamp = 4;
+  }
+
+  repeated OfferWithId offers = 1;
+}
+
+// Request to get answers for a specific offer
+message GetAnswersRequest {
+  string offer_id = 1;
+}
+
+// List of answers
+message AnswersList {
+  message AnswerWithId {
+    string answer_id = 1;
+    string sdp = 2;
+    int64 timestamp = 3;
+  }
+
+  repeated AnswerWithId answers = 1;
+}
+
+// Request to mark an offer as used
+message MarkOfferUsedRequest {
+  string offer_id = 1;
+  string answer_id = 2; // Optional
+}
+
+// Response after marking an offer as used
+message MarkOfferUsedResponse {
+  bool success = 1;
+}
